@@ -110,8 +110,8 @@ const ASSETDATA = {
     isSphere: true,
     geoData: {
       radius: 10.0,
-      wSegs:    8,
-      hSegs:    8
+      wSegs:    32,
+      hSegs:    16
     },
     bandLim: new THREE.Vector3(120.0, 150.0, 200.0),
     baseHeightAdd: 35.0,
