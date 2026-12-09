@@ -12,8 +12,8 @@ import * as THREE from 'three';
 
 
 export function grid(scene) {
-  const size = 80;
-  const divisions = 80;
+  const size = 1400;
+  const divisions = 40;
   const color1 = 0xCCFF00;
   const color2 = 0x0055FF;
 
