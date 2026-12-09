@@ -1,0 +1,14 @@
+curl -o buzau_raw.tif "https://portal.opentopography.org/API/globaldem?demtype=COP30&south=44.7&north=45.8&west=25.9&east=27.5&outputFormat=GTiff&API_Key=key-here-please"
+ll
+mv buzau_raw.tif classes/graphics/project/misc/
+cd classes/graphics/project/misc/
+curl -O https://geodata.ucdavis.edu/gadm/gadm4.1/shp/gadm41_ROU_shp.zip
+unzip gadm41_ROU_shp.zip
+ll
+ogr2ogr -where "NAME_1 = 'Buzău'" buzau.shp gadm41_ROU_1.shp
+ll
+gdalwarp -t_srs EPSG:3844 -tr 90 90 -r average          -cutline buzau.shp -crop_to_cutline -dstnodata -9999          buzau_raw.tif buzau_90m.tif
+gdalinfo -stats buzau_90m.tif | grep STATISTICS_M
+gdal_translate -ot UInt16 -scale 21.839349746704 1754.6590576172 1 65535                -a_nodata 0 -of PNG buzau_90m.tif buzau.png
+open /tmp/claude-1000/-home-bubba-projects-school-classes-graphics-project/0cb2eee5-4d82-4563-b25a-ef5eaaba1ab3/scratchpad/gis/buzau_view.png
+

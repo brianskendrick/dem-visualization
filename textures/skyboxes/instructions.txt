@@ -1,0 +1,5 @@
+just take the 12 files in the folder and put them in the skybox folder (cstrike/materials/skybox).
+remember that you have to use BSPzip or Pakrat or include these textures with your map if you want
+others to be able to see it.
+
+give credit where credit is due

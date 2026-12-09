@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
+    <title>Digital Elevation Model</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico?v=3">
+
+    <!-- google gemeni -->
+    <style>
+        .checkbox-row {
+            display: flex;
+            flex-direction: row;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .checkbox-row label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            cursor: pointer;
+            margin-left: 1em;
+        }
+
+        .title {
+            display: flex;
+            font-family: Arial;
+            color: black;
+            font-size: 26px;
+            font-weight: bold;
+            justify-content: center;
+            padding-bottom: 0.5em;
+        }
+
+        .note {
+            margin-left: 2em;
+            color: black;
+            padding-bottom: 0.5em;
+        }
+
+        span {
+            margin-left: 2em;
+            font-family: Arial;
+            color: black;
+            font-weight: bold;
+        }
+
+        button {
+            background-color: purple;
+            color: white;
+            font-weight: bold;
+        }
+
+        button:hover {
+            background-color: black;
+        }
+
+        button:active {
+            background-color: red;
+            color: white;
+        }
+    </style>
+</head>
+
+<script type="importmap">
+{
+    "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/",
+        "fast-png": "https://cdn.jsdelivr.net/npm/fast-png@6.2.0/+esm"
+    }
+}
+</script>
+
+<body>
+    <p>
+        <div class="title"> Digital Elevation Model of Buzău, România. </div>
+        <div class="note"> Chrome:  Ctrl+Shift+J to open console for more info. </div>
+        <div class="note"> FireFox: Ctrl+Shift+K. </div>
+        <span> Resolution: </span>
+            <button id="increaseRes"   > Increase  </button>
+            <button id="decreaseRes"   > Decrease  </button>
+        <span> Toggles: </span>
+            <button id="sunToggle"     > Sun      </button>
+            <button id="ambienceToggle"> Ambience </button>
+            <button id="borderToggle"  > Borders  </button>
+            <button id="heightToggle"  > Height   </button>
+        <span> Helpers: </span>
+            <button id="arrowHelper"   > Sun Direction </button>
+            <button id="gridHelper"    > Grid          </button>
+    </p>
+    <p>
+        <!-- google gemini -->
+        <div class="checkbox-row">
+            <label ><input type="checkbox" id="buzau"    checked> Buzau     </label>
+            <label ><input type="checkbox" id="beceni"   checked> Beceni    </label>
+            <label ><input type="checkbox" id="sarulesti"checked> Sarulesti </label>
+            <label ><input type="checkbox" id="amara"    checked> Amara     </label>
+            <button id="reset"> Reset Camera </button>
+        </div>
+    </p>
+    </canvas>
+</body>
+<script type="module" src="./src/main.js"></script>
+
+<style>
+    p {color:blue;}
+    canvas {background-color: transparent;}
+</style>
+
+</html>
