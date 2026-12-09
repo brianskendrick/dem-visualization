@@ -12,5 +12,5 @@ dev_server:
 	npx http-server -c-1 -p $(PORT)
 
 open:
-	( ungoogled-chromium --incognito "http://localhost:8000/dem.html" )
+	( ungoogled-chromium --incognito "http://localhost:8000/index.html" )
 
