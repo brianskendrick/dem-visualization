@@ -36,8 +36,8 @@ class WorldSetup {
   // ===== ClassOnly =====
   #res;              // Multipler for window WxH - lowers window size
   #assets;           // list of asset names
-  #speed      = .5;  // Speed for time
-  #phase      =  0;  // For angle
+  #speed      = 1.0;  // Speed for time
+  #phase      = 0.0;  // For angle
   #isPaused = false; // Stops time from updating
   // ======= Other =======
   #time;             // Total time of #timer
