@@ -25,31 +25,35 @@ async function run() {
 // video link: https://www.youtube.com/watch?v=PPwR7h5SnOE
 class WorldSetup {
   // ===== ThreeJS ======
-  #renderer;     // WebGL renderer
-  #camera;       // Standard Three JS
-  #originCam;    // Anchor point of OrbitControls
-  #timer;        // For animation/uniforms
-  #controls;     // orbit controls
-  #grid;         // Helper
-  #sunArrow;     // Helper
-  #scene;        // Main scene
-  // ===== Other =====
+  #renderer;         // WebGL renderer
+  #camera;           // Standard Three JS
+  #originCam;        // Anchor point of OrbitControls
+  #timer;            // For animation/uniforms
+  #controls;         // orbit controls
+  #grid;             // Helper
+  #sunArrow;         // Helper
+  #scene;            // Main scene
+  // ===== ClassOnly =====
   #res;              // Multipler for window WxH - lowers window size
+  #assets;           // list of asset names
+  #speed      = .5;  // Speed for time
+  #phase      =  0;  // For angle
+  #isPaused = false; // Stops time from updating
+  // ======= Other =======
   #time;             // Total time of #timer
   #sunDir;           // Direction of directional light (sun)
   #sunOn;            // Button toggle on webpage
-  #ambienceOn;       // Button toggle on webpage
-  #borderOn;         // Button toggle on webpage
-  #heightOn;         // Button toggle on webpage
-  #assets;           // list of asset names
+  #ambienceOn;       // "
+  #borderOn;         // "
+  #heightOn;         // "
   #renderData;       // RenderData class - All code/geo/mesh data
   #meshData;         // Data for all geo/material/mesh
   #homePosition;     // Start/reset position of camera
   #meshBuilder;      // Geometries class - returns completed mesh
-  #spherePos;        // all sphere positions (currently 1)
+  #spherePos;        // All sphere positions (currently 1)
   #sphereRad;        // Based on renderData values
   #sphereCount = 0;  // Max of 1 (currently)
-  #meshes      = []; // all meshes
+  #meshes      = []; // All meshes
   #shared      = {}; // Shared uniforms (all meshes contain this)
   #comuneOn    = new THREE.Vector4(1.0,1.0,1.0,1.0); // Button toggle on webpage
 
@@ -154,11 +158,33 @@ class WorldSetup {
       this.#grid.parent === this.#scene ? this.#scene.remove(this.#grid) : this.#scene.add(this.#grid);
     });
 
+    document.getElementById('increaseSpeed').addEventListener('click', () => {
+      if (this.#speed >= 4.0) {
+        console.log("Max speed reached. Hyperdrive not operable.");
+        return;
+      }
+      this.#isPaused = false;
+      this.#speed += .5;
+      console.log(`${this.#speed*100.0} MGLT.`);
+    });
+
+    document.getElementById('decreaseSpeed').addEventListener('click', () => {
+      this.#speed -= 0.5;
+      if (this.#speed <= 0.0) {
+        this.#speed = 0.0;
+        this.#isPaused = true;
+        console.log("Paused.");
+        return;
+      }
+      console.log(`${this.#speed*100.0} MGLT.`);
+    });
+
     document.getElementById('increaseRes').addEventListener('click', () => {
       if (this.#res >= 1.0) {
         console.log("Max resolution reached. Sorry no supersampling.");
         return;
       }
+      this.#isPaused = false;
       this.#res += .25;
       this.#renderer.setPixelRatio(window.devicePixelRatio * this.#res);
       console.log(`At ${this.#res} resolution scale.`);
@@ -326,12 +352,16 @@ class WorldSetup {
     requestAnimationFrame(() => {
       // Keeps a timer and updates uniform values
 
-      this.#timer.update();
       this.#controls.update();
-      const dt     = this.#timer.getDelta();
-      const angle  = this.#time * 0.1;
 
-      this.#time  += dt;
+      this.#timer.update();
+      let dt = this.#timer.getDelta();
+      if (!this.#isPaused) {
+        this.#time += dt;
+        this.#phase += dt * this.#speed;
+      }
+
+      const angle = this.#phase * 0.1;
 
       // sun movement
       this.#sunDir = new THREE.Vector3(Math.cos(angle), 0.5, Math.sin(angle)).normalize();
@@ -339,23 +369,23 @@ class WorldSetup {
       this.#shared.time.value = this.#time;
       this.#sunArrow.setDirection(this.#shared.sunDir.value);
 
-      // Deathstar movement
-      const t = this.#time;
+      // Deathstar movement - By CLAUDE/altered
+      const loopSpeed = 0.5;
+      const t = this.#phase * loopSpeed;
       const cx = 0, cy = 0, cz = 0;
 
       const R      = 300;
-      const wobble = 22;
+      const wobble =  42;
       const r      = R + wobble * Math.sin(2.3 * t);
 
       const x = cx + r * Math.cos(t);
       const z = cz + r * Math.sin(t);
 
       const bob = 4;
-      const y   = cy + bob * Math.sin(2.0 * t) + 60.0;
+      const y   = cy + bob * Math.sin(1.2 * t) + 160.0;
 
       this.#spherePos.set(x, y, -z);
       this.#shared.spherePos.value.set(x, y, -z);
-
 
       this.#renderer.render(this.#scene, this.#camera);
       this.#RAF();
