@@ -92,7 +92,7 @@ class WorldSetup {
     // Sets sphere information to class attributes
     for (const m of this.#meshes) {
       if (m.geometry instanceof THREE.SphereGeometry) {
-        this.#shared.spherePos.value.copy(m.position);
+        this.#spherePos.copy(m.position);
         this.#shared.sphereRad.value = m.geometry.parameters.radius;
       }
     }
@@ -199,8 +199,8 @@ class WorldSetup {
     this.#createTimer();
     this.#setShared();
 
-    this.#scene.add(this.#sunArrow); // toggle
-    this.#scene.add(this.#grid); // toggle
+    // this.#scene.add(this.#sunArrow); // toggle
+    // this.#scene.add(this.#grid); // toggle
     this.#startOrbitControls(this.#originCam);
     this.#addSkyBox("none");    // day, night, none
 
@@ -307,7 +307,7 @@ class WorldSetup {
       time:        { value: this.#time },
       // meshes:      { value: this.#meshes },
       sphereCount: { value: this.#sphereCount },
-      spherePos:   { value: new THREE.Vector3() },
+      spherePos:   { value: new THREE.Vector3(0,0,0) },
       sphereRad:   { value: 0.0 }
     }
   };
@@ -329,20 +329,34 @@ class WorldSetup {
       this.#timer.update();
       this.#controls.update();
       const dt     = this.#timer.getDelta();
-      const angle  = this.#time * 0.5;
+      const angle  = this.#time * 0.1;
 
       this.#time  += dt;
-      this.#sunDir = new THREE.Vector3(Math.cos(angle), 0.5, Math.sin(angle)).normalize();
-
-      this.#shared.spherePos.value = new THREE.Vector3(Math.cos(angle), Math.sin(angle), Math.sin(angle)).normalize();
 
       // sun movement
+      this.#sunDir = new THREE.Vector3(Math.cos(angle), 0.5, Math.sin(angle)).normalize();
       this.#shared.sunDir.value = this.#sunDir;
       this.#shared.time.value = this.#time;
-      // const newPos = new THREE.Vector3(Math.sin(this.#time));
-      // this.#shared.spherePos.value = new THREE.Vector3(100.0, 100.0, 100.0);
-
       this.#sunArrow.setDirection(this.#shared.sunDir.value);
+
+      // Deathstar movement
+      const t = this.#time;
+      const cx = 0, cy = 0, cz = 0;
+
+      const R      = 300;
+      const wobble = 22;
+      const r      = R + wobble * Math.sin(2.3 * t);
+
+      const x = cx + r * Math.cos(t);
+      const z = cz + r * Math.sin(t);
+
+      const bob = 4;
+      const y   = cy + bob * Math.sin(2.0 * t) + 60.0;
+
+      this.#spherePos.set(x, y, -z);
+      this.#shared.spherePos.value.set(x, y, -z);
+
+
       this.#renderer.render(this.#scene, this.#camera);
       this.#RAF();
     });
